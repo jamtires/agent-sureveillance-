@@ -2321,7 +2321,16 @@ window.addEventListener('unhandledrejection',function(e){
   // Ignorer les erreurs non-critiques (OCR, route calcul distance, etc.)
   if(/tesseract|osrm|router|AbortError/i.test(msg))return;
   console.error('[GLOBAL] Promise rejetée:',msg);
-  _showToast('⚠ Erreur réseau — certaines données peuvent ne pas être à jour. <a href="#" onclick="loadAllData().then(()=>location.reload())" style="color:#fff;font-weight:700;text-decoration:underline;margin-left:8px;">Rafraîchir</a>','#b45309',8000);
+  // Distinguer erreur réseau vs erreur Supabase/permission
+  const isNetwork=/failed to fetch|network|connexion|load failed|net::/i.test(msg);
+  const isPerm=/permission|rls|policy|unauthorized|403|401/i.test(msg);
+  if(isPerm){
+    _showToast('⚠ Accès refusé — vérifiez les permissions Supabase (RLS).','#991b1b',6000);
+  } else if(isNetwork){
+    _showToast('⚠ Erreur réseau — certaines données peuvent ne pas être à jour. <a href="#" onclick="loadAllData().then(()=>location.reload())" style="color:#fff;font-weight:700;text-decoration:underline;margin-left:8px;">Rafraîchir</a>','#b45309',8000);
+  } else {
+    _showToast('⚠ Erreur inattendue : '+msg.slice(0,120),'#b45309',5000);
+  }
 });
 window.onerror=function(msg,src,line,col,err){
   if(/tesseract|script error/i.test(msg||''))return false;
@@ -4159,11 +4168,12 @@ async function ncSave(){
   const tel=(document.getElementById('nc-tel')?.value||'').trim();
   const rue=(document.getElementById('nc-rue')?.value||'').trim();
   let groupe=document.getElementById('nc-grp')?.value||'';
+  let _isNouveauGroupe=false;
   if(groupe==='__nouveau__'){
     const newGrp=(document.getElementById('nc-new-grp')?.value||'').trim();
     if(!newGrp){if(msg)msg.textContent=t('msg.enter_group');return;}
+    _isNouveauGroupe=true;
     groupe=newGrp;
-    if(!groupeSites[groupe])groupeSites[groupe]=[];
   }
   const roleSel=document.getElementById('nc-role-sel')?.value||'Gérant';
   const roleStr=roleSel==='__autre__'?(document.getElementById('nc-role-autre')?.value||'Autre'):roleSel;
@@ -4215,9 +4225,9 @@ async function ncSave(){
       if(msg)msg.innerHTML='<span style="color:#991b1b">'+t('msg.error')+': '+clientErr.message+'</span>';
       if(btn){btn.disabled=false;btn.textContent=t('btn.save_client');}return;
     }
-    // Créer groupe si nouveau
-    if(groupe&&!Object.keys(groupeSites).includes(groupe)){
-      groupeSites[groupe]=[];
+    // Créer groupe si nouveau (flag défini avant l'insert client pour éviter le faux-positif du cache mémoire)
+    if(groupe&&_isNouveauGroupe){
+      if(!groupeSites[groupe])groupeSites[groupe]=[];
       await sb.from('groupes').insert({nom:groupe}).then(()=>{},()=>{});
     }
     if(msg)msg.innerHTML='<span style="color:#065f46;font-weight:600">'+t('msg.client_saved')+'</span>';
@@ -6538,8 +6548,14 @@ function renderEquipe(c){
 
 async function clearLoginHistory(){
   if(!confirm('Effacer tout l\'historique des connexions ?'))return;
-  await sb.from('login_events').delete().neq('id','00000000-0000-0000-0000-000000000000');
-  loadLoginHistory();
+  try{
+    const {error}=await sb.from('login_events').delete().neq('id','00000000-0000-0000-0000-000000000000');
+    if(error)throw error;
+    _showToast('Historique effacé ✓','#15803d');
+    loadLoginHistory();
+  }catch(e){
+    _showToast('Impossible d\'effacer : '+e.message+' (vérifiez les permissions RLS de login_events)','#991b1b',7000);
+  }
 }
 
 async function loadLoginHistory(){
