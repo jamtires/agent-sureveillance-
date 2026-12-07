@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /$
+Allow: /nl/
+Disallow: /app
+Disallow: /jamtires-claude-test1.html
+
+Sitemap: https://tyre-solution.be/sitemap.xml
