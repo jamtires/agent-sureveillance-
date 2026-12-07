@@ -3,9 +3,9 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/",
-      "destination": "/app",
-      "permanent": false
+      "source": "/accueil",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "headers": [
