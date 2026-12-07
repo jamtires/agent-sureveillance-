@@ -6,17 +6,17 @@
 
 <title>JAMTIRES — Matching en logistiek van banden voor leasemaatschappijen | Tyre Solution</title>
 <meta name="description" content="JAMTIRES centraliseert de banden van einde contract en demowagens uit leasevloten. Wij brengen vraag en aanbod samen tussen de garagegroepen in België, daar waar elke groep vandaag enkel binnen zijn eigen netwerk matcht.">
-<link rel="canonical" href="https://tyre-solution.be/nl/">
+<link rel="canonical" href="https://www.tyre-solution.be/nl">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="alternate" hreflang="fr-BE" href="https://tyre-solution.be/">
-<link rel="alternate" hreflang="nl-BE" href="https://tyre-solution.be/nl/">
-<link rel="alternate" hreflang="x-default" href="https://tyre-solution.be/">
+<link rel="alternate" hreflang="fr-BE" href="https://www.tyre-solution.be/">
+<link rel="alternate" hreflang="nl-BE" href="https://www.tyre-solution.be/nl">
+<link rel="alternate" hreflang="x-default" href="https://www.tyre-solution.be/">
 
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_BE">
 <meta property="og:locale:alternate" content="fr_BE">
 <meta property="og:site_name" content="JAMTIRES — Tyre Solution">
-<meta property="og:url" content="https://tyre-solution.be/nl/">
+<meta property="og:url" content="https://www.tyre-solution.be/nl">
 <meta property="og:title" content="JAMTIRES — Matching en logistiek van banden voor leasemaatschappijen">
 <meta property="og:description" content="Wij doorbreken de silo's van de vlootband: een band die bij de ene groep wordt gedemonteerd kan een wagen van een andere groep verder helpen. Je moet het alleen weten.">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,7 +32,7 @@
   "@type": "Organization",
   "name": "JAMTIRES",
   "alternateName": "Tyre Solution",
-  "url": "https://tyre-solution.be/nl/",
+  "url": "https://www.tyre-solution.be/nl",
   "description": "Matching, centralisatie en export van banden van einde contract en demowagens voor leasemaatschappijen en hun concessies.",
   "areaServed": { "@type": "Country", "name": "België" },
   "knowsLanguage": ["nl-BE", "fr-BE", "en"],
@@ -54,7 +54,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sa
 .site-head{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);
   backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .head-in{display:flex;align-items:center;gap:14px;min-height:64px}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;min-width:0}
+.brand-txt{min-width:0}
+.brand-txt strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-nav{flex-shrink:0}
 .brand-mark{width:38px;height:38px;border-radius:11px;background:var(--accent);color:#fff;
   display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px}
 .brand-txt strong{display:block;font-size:16px;letter-spacing:.4px;line-height:1.2}
@@ -128,6 +131,15 @@ footer a{color:var(--muted)}
   .quote{padding-left:18px}
   .foot-in{flex-direction:column;align-items:flex-start;gap:10px}
 }
+/* Zeer kleine schermen: de header mag niet overlopen (getest op 332 px) */
+@media(max-width:430px){
+  .head-in{gap:8px}
+  .brand-mark{width:34px;height:34px;font-size:12px;border-radius:10px}
+  .brand-txt strong{font-size:14px}
+  .head-nav{gap:4px}
+  .lang a{padding:6px 8px;font-size:12px}
+  .head-nav .btn{padding:9px 13px;font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -135,7 +147,7 @@ footer a{color:var(--muted)}
 
 <header class="site-head">
   <div class="wrap head-in">
-    <a class="brand" href="/nl/">
+    <a class="brand" href="/nl">
       <span class="brand-mark" aria-hidden="true">JT</span>
       <span class="brand-txt"><strong>JAMTIRES</strong><span>Tyre Solution</span></span>
     </a>
@@ -143,7 +155,7 @@ footer a{color:var(--muted)}
       <a href="#vak">Het vak</a>
       <a href="#activiteiten">Activiteiten</a>
       <a href="#proces">Proces</a>
-      <span class="lang"><a href="/">FR</a><a href="/nl/" aria-current="page">NL</a></span>
+      <span class="lang"><a href="/">FR</a><a href="/nl" aria-current="page">NL</a></span>
       <a class="btn btn-p" href="/app">Platform</a>
     </nav>
   </div>

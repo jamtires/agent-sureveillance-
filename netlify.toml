@@ -42,10 +42,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Redirection www → sans www
+# Redirection sans www → www
+# Le domaine canonique est www.tyre-solution.be : l'apex y redirige deja en 308.
+# L'ancienne regle faisait l'inverse et contredisait les balises canonical.
 [[redirects]]
-  from = "https://www.tyre-solution.be/*"
-  to = "https://tyre-solution.be/:splat"
+  from = "https://tyre-solution.be/*"
+  to = "https://www.tyre-solution.be/:splat"
   status = 301
   force = true
 
