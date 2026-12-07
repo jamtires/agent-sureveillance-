@@ -24,6 +24,7 @@
 <link rel="apple-touch-icon" href="logo-jamtires.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 
 <script type="application/ld+json">
 {
@@ -113,6 +114,30 @@ body{
   .carte{animation:apparait .55s ease-out both}
   @keyframes apparait{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 }
+
+/* ── Fenêtre « Demander un accès » ── */
+.modal-fond{position:fixed;inset:0;background:rgba(6,12,22,.62);backdrop-filter:blur(3px);
+  z-index:10;display:none;place-items:center;padding:18px;overflow-y:auto}
+.modal-fond.ouvert{display:grid}
+.modal{background:#fff;border-radius:18px;width:min(100%,520px);padding:clamp(26px,4vw,38px);
+  box-shadow:0 30px 80px rgba(5,12,24,.5);text-align:left;margin:auto}
+.modal h2{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.modal .intro{font-size:14px;color:#64748b;margin-top:7px;line-height:1.55}
+.champs{display:grid;gap:13px;margin-top:22px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.champ label{display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:5px}
+.champ input,.champ textarea{width:100%;padding:11px 13px;font-size:15px;font-family:inherit;
+  border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;transition:border-color .15s}
+.champ input:focus,.champ textarea:focus{outline:none;border-color:#18549C;box-shadow:0 0 0 3px rgba(24,84,156,.13)}
+.champ textarea{resize:vertical;min-height:76px}
+.champ .obl{color:#dc2626}
+.piege{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.modal-actions{display:flex;gap:10px;margin-top:24px}
+.modal-actions .btn{flex:1}
+.msg{margin-top:16px;padding:12px 14px;border-radius:9px;font-size:14px;line-height:1.5;display:none}
+.msg.ok{display:block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.msg.ko{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+@media(max-width:520px){.duo{grid-template-columns:1fr}.modal-actions{flex-direction:column-reverse}}
 </style>
 </head>
 <body>
@@ -123,9 +148,112 @@ body{
   <img class="logo" src="logo-jamtires.png" width="286" height="189" alt="JAMTIRES — Tyres Solution">
   <div class="actions">
     <a class="btn btn-p" href="/app">Se connecter</a>
-    <a class="btn btn-s" href="mailto:jamtires@gmail.com?subject=Demande%20d%27acc%C3%A8s%20%C3%A0%20la%20plateforme%20JAMTIRES&amp;body=Bonjour%2C%0A%0AJe%20souhaite%20obtenir%20un%20acc%C3%A8s%20%C3%A0%20la%20plateforme.%0A%0ASoci%C3%A9t%C3%A9%20%3A%20%0ANom%20et%20pr%C3%A9nom%20%3A%20%0AT%C3%A9l%C3%A9phone%20%3A%20%0AGroupe%20ou%20site%20%3A%20%0A%0AMerci.">Demander un accès</a>
+    <button class="btn btn-s" type="button" onclick="ouvrirDemande()">Demander un accès</button>
   </div>
 </main>
+
+
+<div class="modal-fond" id="modal-fond" role="dialog" aria-modal="true" aria-labelledby="modal-titre">
+  <div class="modal">
+    <h2 id="modal-titre">Demander un accès</h2>
+    <p class="intro">Laissez-nous vos coordonnées, nous revenons vers vous pour créer votre accès à la plateforme.</p>
+    <form id="form-demande" novalidate>
+      <div class="champs">
+        <div class="duo">
+          <div class="champ"><label for="d-nom">Nom et prénom <span class="obl">*</span></label>
+            <input id="d-nom" name="nom" type="text" required maxlength="120" autocomplete="name"></div>
+          <div class="champ"><label for="d-societe">Société <span class="obl">*</span></label>
+            <input id="d-societe" name="societe" type="text" required maxlength="160" autocomplete="organization"></div>
+        </div>
+        <div class="duo">
+          <div class="champ"><label for="d-email">E-mail <span class="obl">*</span></label>
+            <input id="d-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
+          <div class="champ"><label for="d-tel">Téléphone</label>
+            <input id="d-tel" name="telephone" type="tel" maxlength="40" autocomplete="tel"></div>
+        </div>
+        <div class="champ"><label for="d-groupe">Groupe ou site</label>
+          <input id="d-groupe" name="groupe_site" type="text" maxlength="160" placeholder="Qteam, Eurotyre, Van Mossel…"></div>
+        <div class="champ"><label for="d-msg">Message</label>
+          <textarea id="d-msg" name="message" maxlength="1000"></textarea></div>
+        <!-- Piège à robots : un humain ne remplit jamais ce champ, il est invisible. -->
+        <input class="piege" type="text" id="d-piege" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+      <div class="msg" id="d-msg-retour" role="status" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button class="btn btn-s" type="button" onclick="fermerDemande()">Annuler</button>
+        <button class="btn btn-p" type="submit" id="d-envoyer">Envoyer la demande</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://duodvmjgezilpjzxlbnj.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1b2R2bWpnZXppbHBqenhsYm5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3NDk2ODAsImV4cCI6MjA5MzMyNTY4MH0.guETP8_bBvijToc_Jl9ICxI8R9FlZtfE8ZI6dwfVcb8';
+let sb = null;
+
+function ouvrirDemande(){
+  document.getElementById('modal-fond').classList.add('ouvert');
+  setTimeout(()=>document.getElementById('d-nom').focus(), 60);
+}
+function fermerDemande(){
+  document.getElementById('modal-fond').classList.remove('ouvert');
+}
+document.getElementById('modal-fond').addEventListener('click', e=>{
+  if(e.target.id === 'modal-fond') fermerDemande();
+});
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape') fermerDemande(); });
+
+function retour(texte, ok){
+  const el = document.getElementById('d-msg-retour');
+  el.textContent = texte;
+  el.className = 'msg ' + (ok ? 'ok' : 'ko');
+}
+
+document.getElementById('form-demande').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const btn = document.getElementById('d-envoyer');
+  const f = e.target;
+
+  // Robot : le champ piège est rempli. On fait semblant d'accepter.
+  if(document.getElementById('d-piege').value){
+    retour('Merci, votre demande a bien été envoyée.', true);
+    return;
+  }
+
+  const nom = f.nom.value.trim(), societe = f.societe.value.trim(), email = f.email.value.trim();
+  if(nom.length < 2 || societe.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+    retour('Merci de renseigner votre nom, votre société et un e-mail valide.', false);
+    return;
+  }
+
+  btn.disabled = true;
+  const texteInitial = btn.textContent;
+  btn.textContent = 'Envoi…';
+  try{
+    if(!sb){
+      if(!window.supabase) throw new Error('Connexion indisponible');
+      sb = window.supabase.createClient(SB_URL, SB_KEY);
+    }
+    const { error } = await sb.from('demandes_acces').insert({
+      nom, societe, email,
+      telephone:   f.telephone.value.trim()   || null,
+      groupe_site: f.groupe_site.value.trim() || null,
+      message:     f.message.value.trim()     || null
+    });
+    if(error) throw error;
+    f.reset();
+    retour('Merci ! Votre demande est enregistrée. Nous vous recontactons rapidement.', true);
+    setTimeout(fermerDemande, 3200);
+  }catch(err){
+    console.warn('[demandes_acces]', err && err.message);
+    retour("Votre demande n'a pas pu être envoyée. Réessayez, ou écrivez-nous à jamtires@gmail.com.", false);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = texteInitial;
+  }
+});
+</script>
 
 </body>
 </html>
