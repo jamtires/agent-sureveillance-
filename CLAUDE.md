@@ -1,12 +1,25 @@
-# JAMTIRES — Tyre-Solution Platform
+# JAMTIRES — Tyre Solution
 
-## Fichier principal
-`jamtires-claude-test1.html` — application complète en un seul fichier HTML (~800KB)
+Site de commande de pneus pour les sociétés de leasing et leurs garages.
+**Un seul site, un seul dépôt.**
+
+## Structure
+
+| Chemin | Fichier | Rôle |
+|---|---|---|
+| `/` | `index.html` | Page publique FR — indexable par Google |
+| `/nl` | `nl.html` | Page publique NL — indexable |
+| `/app` | `app/index.html` | L'application (commandes, stock, tournées). Privée, `noindex`. |
+| — | `robots.txt`, `sitemap.xml`, `404.html` | SEO |
+| — | `CNAME` | Domaine pour GitHub Pages |
+
+L'application est à `app/index.html`, donc `/app` fonctionne **sans aucune règle de
+réécriture** — sur GitHub Pages, Vercel ou n'importe quel hébergeur statique.
 
 ## Infrastructure
 - **Base de données** : Supabase (`duodvmjgezilpjzxlbnj.supabase.co`)
-- **Hébergement** : Netlify
 - **Auth** : Supabase Auth (email/password)
+- **Domaine canonique** : `https://www.tyre-solution.be` (l'apex y redirige)
 - **Edge Functions** : `create-user`, `delete-user`, `bright-responder`, `billit-proxy`, `claude-proxy`, `ta-proxy`
 
 ## Tables Supabase critiques
@@ -80,6 +93,9 @@ Utiliser des lignes individuelles (comme `login_events`).
 ### 5. Modifications clients/stock
 Après insert/update/delete → recharger depuis Supabase (pas juste mettre à jour le tableau local).
 
+### 6. Le query builder supabase-js n'est pas une vraie Promise
+Utiliser `.then(ok, err)` et non `.catch()`.
+
 ## Fonctions utilitaires disponibles
 ```javascript
 _showToast(html, couleur, dureeMs)  // Toast notification
@@ -98,6 +114,8 @@ sbQuery(fn, retries, delay)          // Wrapper Supabase avec retry
 - `trackLogin` : écrit dans `login_events` (pas `settings` — RLS bloque les non-admins)
 - Nouveau client : gère `duplicate key` en redirigeant au lieu d'afficher erreur
 - Race condition historique connexions : une ligne par événement dans `login_events`
+- `ncSave` : flag `_isNouveauGroupe` posé **avant** l'insert — sinon un nouveau groupe n'est jamais créé dans `groupes`
+- **Ne jamais remettre `Permissions-Policy: camera=()`** : ça bloque `getUserMedia` et casse le scan pneu
 
 ## Session & Auth
 - `autoRefreshToken: true` activé
@@ -105,7 +123,7 @@ sbQuery(fn, retries, delay)          // Wrapper Supabase avec retry
 - `onAuthStateChange` écoute les expirations de token
 - `checkSession` : retry 3x avec délai 1.5s si Supabase lent au démarrage
 
-## À faire (futures améliorations)
-- Migrer vers Next.js + composants séparés pour la maintenabilité
-- Ajouter tests automatiques des fonctions critiques
-- Monitoring Supabase (alertes si downtime)
+## Historique
+L'agent de surveillance Playwright (`monitoring/` + workflows GitHub Actions) a été
+**retiré le 7 décembre 2026** à la demande de Jamal. Il reste dans l'historique git si
+besoin. Le dépôt porte encore le nom `agent-sureveillance-` pour cette raison : **à renommer**.

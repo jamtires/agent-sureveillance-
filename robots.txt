@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /$
+Allow: /nl
+Disallow: /app/
+
+Sitemap: https://www.tyre-solution.be/sitemap.xml
