@@ -1,17 +1,16 @@
-# Secrets
+# Secrets — ne jamais commiter
 .env
-.env.local
-.env.production
+.env*
 *.key
 secrets.json
+
+# Vercel (contient le jeton OIDC du projet)
+.vercel
 
 # OS
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Netlify
-.netlify/
 
 # Logs
 *.log
