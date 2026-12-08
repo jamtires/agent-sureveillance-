@@ -4868,10 +4868,7 @@ async function renderTourneesPage(c){
 
   // Charger les chauffeurs enregistrés (admin)
   if(currentUser.role==='admin_jamtires'){
-    try{
-      var cr2=await sb.from('clients').select('nom,prenom').eq('role','chauffeur').order('nom');
-      if(cr2.data&&cr2.data.length)window._livraisonChauffeurs=cr2.data.map(function(c){return(c.prenom?c.prenom+' ':'')+c.nom;});
-    }catch(e){}
+    window._livraisonChauffeurs=await _trnChauffeurNames();
     // Sync automatique des tournées livraison
     c.innerHTML='<div style="padding:3rem;text-align:center;color:var(--text2)">⏳ Calcul des tournées de livraison…</div>';
     await syncLivraisonTournees();
@@ -5138,11 +5135,7 @@ async function syncLivraisonTournees(){
   var lockCutoff=new Date(Date.now()+24*3600000).toISOString().slice(0,10);
 
   // Charger les chauffeurs enregistrés
-  var chauffeursDispos=[];
-  try{
-    var cr=await sb.from('clients').select('nom,prenom').eq('role','chauffeur').order('nom');
-    if(cr.data&&cr.data.length)chauffeursDispos=cr.data.map(function(c){return(c.prenom?c.prenom+' ':'')+c.nom;});
-  }catch(e){}
+  var chauffeursDispos=await _trnChauffeurNames();
   window._livraisonChauffeurs=chauffeursDispos; // expose pour dropdown
 
   // Commandes actives
@@ -5384,25 +5377,33 @@ async function _trnApplyMapping(){
   var overlay=document.getElementById('trn-overlay');
   if(!overlay){overlay=document.createElement('div');overlay.id='trn-overlay';document.body.appendChild(overlay);}
   overlay.style.cssText='position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;';
-  var chauffeurs=[];
-  try{
-    var cr=await sb.from('clients').select('nom,prenom').eq('role','chauffeur').order('nom');
-    if(cr.data&&cr.data.length)chauffeurs=cr.data.map(function(c){return(c.prenom?c.prenom+' ':'')+c.nom;});
-  }catch(e){}
+  var chauffeurs=await _trnChauffeurNames();
   _trnStopCount=stops.length;
   overlay.innerHTML=_trnModalHtml(stops,chauffeurs);
   _trnUpdateCap();
+}
+
+// Liste des chauffeurs : comptes clients (rôle chauffeur) + membres d'équipe (poste « Chauffeur »), sans doublon
+async function _trnChauffeurNames(){
+  var names=[];
+  try{
+    var cr=await sb.from('clients').select('nom,prenom').eq('role','chauffeur').order('nom');
+    if(cr.error)throw cr.error;
+    if(cr.data)cr.data.forEach(function(c){names.push((c.prenom?c.prenom+' ':'')+c.nom);});
+  }catch(e){console.warn('[chauffeurs/clients]:',e.message||e);}
+  try{
+    var ts=await sb.from('settings').select('value').eq('key','team_members').maybeSingle();
+    if(ts.error)throw ts.error;
+    if(ts.data&&ts.data.value)JSON.parse(ts.data.value).forEach(function(m){if(m&&m.poste==='Chauffeur'&&m.nom)names.push(m.nom);});
+  }catch(e){console.warn('[chauffeurs/team_members]:',e.message||e);}
+  return names.filter(function(n,i){return names.indexOf(n)===i;}).sort(function(a,b){return a.localeCompare(b,'fr');});
 }
 
 async function openNouvelleTournee(){
   var overlay=document.getElementById('trn-overlay');
   if(!overlay){overlay=document.createElement('div');overlay.id='trn-overlay';document.body.appendChild(overlay);}
   overlay.style.cssText='position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;';
-  var chauffeurs=[];
-  try{
-    var cr=await sb.from('clients').select('nom,prenom,email').eq('role','chauffeur').order('nom');
-    if(cr.data&&cr.data.length)chauffeurs=cr.data.map(function(c){return(c.prenom?c.prenom+' ':'')+c.nom;});
-  }catch(e){}
+  var chauffeurs=await _trnChauffeurNames();
   var stops=[{site:'',adresse:'',qty:0},{site:'',adresse:'',qty:0}];
   overlay.innerHTML=_trnModalHtml(stops,chauffeurs);
 }
